@@ -16,7 +16,7 @@ private func addURL(fuel: String?) -> URL? {
     return components.url
 }
 
-private func accentColor(_ hex: String?) -> Color {
+private func fuelColor(_ hex: String?) -> Color {
     Color(hex: hex) ?? brandGreen
 }
 
@@ -134,7 +134,7 @@ struct SmallWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 5) {
                 Circle()
-                    .fill(accentColor(primary.color))
+                    .fill(fuelColor(primary.color))
                     .frame(width: 8, height: 8)
                 Text(primary.label ?? "Топливо")
                     .font(.caption)
@@ -160,7 +160,7 @@ struct SmallWidgetView: View {
                     .foregroundColor(.white.opacity(0.6))
                     .lineLimit(1)
             }
-            ProgressBar(pct: primary.pct ?? 0, color: accentColor(primary.color))
+            ProgressBar(pct: primary.pct ?? 0, color: fuelColor(primary.color))
             HStack(spacing: 4) {
                 Text(primary.tankText ?? "")
                     .font(.caption2)
@@ -187,7 +187,7 @@ struct MediumWidgetView: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 5) {
                     Circle()
-                        .fill(accentColor(primary.color))
+                        .fill(fuelColor(primary.color))
                         .frame(width: 8, height: 8)
                     Text(primary.label ?? "Топливо")
                         .font(.caption)
@@ -213,7 +213,7 @@ struct MediumWidgetView: View {
                         .foregroundColor(.white.opacity(0.6))
                         .lineLimit(1)
                 }
-                ProgressBar(pct: primary.pct ?? 0, color: accentColor(primary.color))
+                ProgressBar(pct: primary.pct ?? 0, color: fuelColor(primary.color))
                 HStack(spacing: 4) {
                     Text(primary.tankText ?? "")
                     Spacer(minLength: 0)
@@ -229,7 +229,7 @@ struct MediumWidgetView: View {
                         .frame(height: 1)
                     HStack(spacing: 4) {
                         Circle()
-                            .fill(accentColor(second.color))
+                            .fill(fuelColor(second.color))
                             .frame(width: 6, height: 6)
                         Text(second.label ?? "")
                             .font(.caption2)
