@@ -140,7 +140,7 @@ function safOpenRestore(){
   }
   var input = FL.el("fileRestore");
   if(input){ input.click(); return; }
-  FL.toast("Выбор файла доступен в Android-приложении");
+  FL.toast("Выбор файла недоступен в этом окне");
 }
 
 function safHandleRestoreText(text){

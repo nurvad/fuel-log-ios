@@ -1,0 +1,2 @@
+0.1.0
+https://github.com/nurvad/fuel-log-ios/releases

@@ -4,6 +4,9 @@ import WebKit
 final class WebViewController: UIViewController {
 
     private var webView: WKWebView!
+    private lazy var bridge = WebBridge(presenter: { [weak self] in
+        self?.presentingController()
+    })
 
     private static let appBackground = UIColor { traits in
         traits.userInterfaceStyle == .dark
@@ -24,9 +27,7 @@ final class WebViewController: UIViewController {
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
-
-        let controller = WKUserContentController()
-        config.userContentController = controller
+        config.userContentController = WKUserContentController()
 
         let wv = WKWebView(frame: .zero, configuration: config)
         wv.translatesAutoresizingMaskIntoConstraints = false
@@ -40,6 +41,9 @@ final class WebViewController: UIViewController {
         wv.scrollView.contentInsetAdjustmentBehavior = .never
         wv.scrollView.bounces = false
         wv.scrollView.keyboardDismissMode = .interactive
+        webView = wv
+
+        bridge.attach(to: wv)
 
         view.addSubview(wv)
         NSLayoutConstraint.activate([
@@ -48,7 +52,6 @@ final class WebViewController: UIViewController {
             wv.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             wv.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
-        webView = wv
     }
 
     private func loadApp() {
@@ -57,6 +60,14 @@ final class WebViewController: UIViewController {
             return
         }
         webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+    }
+
+    private func presentingController() -> UIViewController? {
+        var top: UIViewController? = self
+        while let presented = top?.presentedViewController, !presented.isBeingDismissed {
+            top = presented
+        }
+        return top
     }
 
     private func openExternally(_ url: URL) {
@@ -83,6 +94,10 @@ extension WebViewController: WKNavigationDelegate {
         }
         openExternally(url)
         decisionHandler(.cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        bridge.pageDidFinishLoad()
     }
 }
 

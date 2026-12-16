@@ -207,7 +207,7 @@ FL.notify = (function(){
       if(!granted && FL.el){
         var t = FL.el("notifyToggle");
         if(t) t.checked = false;
-        FL.toast && FL.toast("Уведомления запрещены в настройках Android");
+        FL.toast && FL.toast("Уведомления запрещены в настройках устройства");
         setEnabled(false);
       }
     } catch(e){}
