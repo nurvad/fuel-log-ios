@@ -12,7 +12,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Intel-образ: у arm64-раннеров macos-latest периодически большие очереди.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - name: Checkout
