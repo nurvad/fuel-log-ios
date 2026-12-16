@@ -51,7 +51,7 @@ final class VoiceBridge {
                     self.fail("9")
                     return
                 }
-                self.requestMicPermission { granted in
+                self.requestMicPermission { [weak self] granted in
                     guard let self = self, self.active else { return }
                     if granted {
                         self.beginSession()
