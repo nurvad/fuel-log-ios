@@ -63,6 +63,8 @@ FuelLog/
 
 ## Сборка
 
+Статус сборок: [GitHub Actions](https://github.com/nurvad/fuel-log-ios/actions).
+
 Локально нужен macOS + Xcode, но для CI достаточно GitHub Actions:
 
 ```bash
