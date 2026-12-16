@@ -10,24 +10,42 @@
 - Этап 2 — скелет проекта: WKWebView-оболочка, сборка без подписи в CI на
   `macos-latest`.
 - Этап 3 — JS-адаптер и iOS-мосты: файлы, шаринг, печать, тема, уведомления,
-  голос, снимок виджета. **Текущий этап.**
-- Далее: расширение WidgetKit, подпись Apple, TestFlight / App Store.
+  голос, снимок виджета.
+- Этап 4 — расширение WidgetKit (`systemSmall`, `systemMedium`): сводка по
+  топливу, бак, запас хода, тренд, второй вид топлива, deep link в приложение.
+  **Текущий этап.**
+- Далее: подпись Apple, TestFlight / App Store.
 
 ## Структура
 
 ```
 project.yml                 спецификация XcodeGen (FuelLog.xcodeproj генерируется в CI)
 version.txt                 версия iOS-сборки для проверки обновлений
+Shared/WidgetShared.swift   App Group, Codable-модель снимка для виджета
 FuelLog/
-  App/                      AppDelegate, SceneDelegate, Info.plist
+  App/                      AppDelegate, SceneDelegate, Info.plist, entitlements
   Controllers/              WebViewController (WKWebView)
   Bridges/                  JSBridge, WebBridge, FilesBridge, NotifyBridge,
                             VoiceBridge, WidgetBridge, PendingActions
   Support/Assets.xcassets/  иконка приложения, акцентный цвет
   Web/                      веб-слой из fuel-log-apk (копия) + iOS-адаптер
+FuelLogWidget/              расширение WidgetKit (Info.plist, entitlements)
 .github/workflows/
   build-ios.yml             xcodegen + xcodebuild под симулятор (без подписи)
 ```
+
+## Виджет
+
+`FuelLogWidget` — расширение WidgetKit с виджетами `systemSmall` и
+`systemMedium`. Данные берёт из снимка `FL.widget.build()` (его кладёт в
+`UserDefaults` App Group `group.ru.multitool.fuellog.ios` объект
+`AndroidWidget.pushState`). Виджет показывает средний расход, дельту, шкалу
+бака, запас хода, тренд последних отрезков и второй вид топлива. Тап по
+виджету открывает мастер заправки (`fuellog://add?fuel=…`), кнопка «Голос» —
+голосовой ввод (`fuellog://voice`).
+
+App Group `group.ru.multitool.fuellog.ios` нужно зарегистрировать в Apple
+Developer Program и включить в профилях подписи обоих таргетов (этап 5).
 
 ## iOS-мосты
 
@@ -82,5 +100,5 @@ URL-схема: `fuellog://` (виджет: `fuellog://add?fuel=…`, `fuellog:/
 1. ~~Настройка репозитория~~ (`.gitignore`, защита `main`, описание, темы)
 2. ~~Скелет Xcode-проекта и сборка в CI~~
 3. ~~JS-мосты iOS вместо `Android*` (файлы, тема, уведомления, голос)~~
-4. Виджеты WidgetKit
+4. ~~Виджеты WidgetKit~~
 5. Подпись Apple и распространение (TestFlight / App Store)

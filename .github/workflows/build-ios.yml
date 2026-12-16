@@ -58,7 +58,10 @@ jobs:
           test -f "$APP/Web/index.html"
           test -f "$APP/Web/styles.css"
           ls "$APP/Web/js" | head -5
-          echo "OK: FuelLog.app содержит Web-слой"
+          test -d "$APP/PlugIns/FuelLogWidget.appex"
+          /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" \
+            "$APP/PlugIns/FuelLogWidget.appex/Info.plist" | grep -q "com.apple.widgetkit-extension"
+          echo "OK: FuelLog.app содержит Web-слой и расширение FuelLogWidget"
 
       - name: Запаковать .app в архив
         run: |

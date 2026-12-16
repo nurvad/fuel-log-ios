@@ -18,23 +18,49 @@ targets:
     type: application
     platform: iOS
     sources:
+      - path: Shared
       - path: FuelLog/App
         excludes:
           - Info.plist
+          - "*.entitlements"
       - path: FuelLog/Bridges
       - path: FuelLog/Controllers
       - path: FuelLog/Support
       - path: FuelLog/Web
         type: folder
+    dependencies:
+      - target: FuelLogWidget
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ru.multitool.fuellog.ios
         PRODUCT_NAME: FuelLog
         INFOPLIST_FILE: FuelLog/App/Info.plist
         GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_ENTITLEMENTS: FuelLog/App/FuelLog.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         SWIFT_EMIT_LOC_STRINGS: "YES"
     scheme:
       gatherCoverageData: false
+  FuelLogWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Shared
+      - path: FuelLogWidget
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ru.multitool.fuellog.ios.widget
+        PRODUCT_NAME: FuelLogWidget
+        INFOPLIST_FILE: FuelLogWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_ENTITLEMENTS: FuelLogWidget/FuelLogWidget.entitlements
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        SKIP_INSTALL: "YES"
+        SWIFT_EMIT_LOC_STRINGS: "YES"

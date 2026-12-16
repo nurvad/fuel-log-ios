@@ -5,9 +5,6 @@ final class WidgetBridge {
 
     static let shared = WidgetBridge()
 
-    private let defaults = UserDefaults.standard
-    private let stateKey = "fl.widget.state"
-
     private init() {}
 
     func handle(_ body: [String: Any]) {
@@ -17,8 +14,7 @@ final class WidgetBridge {
               (try? JSONSerialization.jsonObject(with: data)) != nil else {
             return
         }
-        defaults.set(payload, forKey: stateKey)
-        // На этапе 4 снимок дублируется в App Group для расширения WidgetKit.
+        WidgetShared.saveState(payload)
         WidgetCenter.shared.reloadAllTimelines()
     }
 }
