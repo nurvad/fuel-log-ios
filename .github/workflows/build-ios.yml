@@ -1,0 +1,72 @@
+name: build-ios
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Проверка синтаксиса JS
+        run: |
+          set -e
+          for f in FuelLog/Web/js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Установить XcodeGen
+        run: brew install xcodegen
+
+      - name: Показать версии
+        run: |
+          xcodebuild -version
+          xcodegen --version
+
+      - name: Сгенерировать Xcode-проект
+        run: xcodegen generate
+
+      - name: Сборка под симулятор (без подписи)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project FuelLog.xcodeproj \
+            -scheme FuelLog \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Проверить содержимое собранного приложения
+        run: |
+          set -e
+          APP="build/Build/Products/Debug-iphonesimulator/FuelLog.app"
+          test -d "$APP"
+          test -f "$APP/Web/index.html"
+          test -f "$APP/Web/styles.css"
+          ls "$APP/Web/js" | head -5
+          echo "OK: FuelLog.app содержит Web-слой"
+
+      - name: Запаковать .app в архив
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -qr FuelLog-simulator.app.zip FuelLog.app
+
+      - name: Загрузить артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuel-log-ios-simulator-app
+          path: build/Build/Products/Debug-iphonesimulator/FuelLog-simulator.app.zip
+          if-no-files-found: error
