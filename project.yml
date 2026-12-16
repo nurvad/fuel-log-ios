@@ -21,6 +21,7 @@ targets:
       - path: FuelLog/App
         excludes:
           - Info.plist
+      - path: FuelLog/Bridges
       - path: FuelLog/Controllers
       - path: FuelLog/Support
       - path: FuelLog/Web
